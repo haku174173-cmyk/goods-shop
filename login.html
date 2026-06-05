@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>로그인 / 회원가입 - VibeCoding 굿즈샵</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body>
+<div class="form-wrap">
+  <h1>VibeCoding 굿즈샵</h1>
+  <div class="tab-btns">
+    <button id="tab-login" class="active">로그인</button>
+    <button id="tab-signup" onclick="window.location.href='signup.html'">회원가입</button>
+  </div>
+
+  <div id="form-login">
+    <div class="form-group">
+      <label>이메일</label>
+      <input type="email" id="login-email" placeholder="example@email.com">
+    </div>
+    <div class="form-group">
+      <label>비밀번호</label>
+      <input type="password" id="login-pw" placeholder="비밀번호 입력">
+    </div>
+    <button class="btn-submit" onclick="login()">로그인</button>
+  </div>
+
+  <p id="msg"></p>
+</div>
+
+<script>
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const msg = document.getElementById("msg");
+
+  (async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) window.location.replace("products.html");
+  })();
+
+  async function login() {
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-pw").value;
+    msg.style.color = "#e53935";
+    if (!email || !password) { msg.textContent = "이메일과 비밀번호를 입력해주세요."; return; }
+    msg.textContent = "로그인 중...";
+    msg.style.color = "#888";
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) { msg.textContent = "로그인 실패: " + error.message; msg.style.color = "#e53935"; return; }
+    window.location.replace("products.html");
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") login();
+  });
+</script>
+</body>
+</html>

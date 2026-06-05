@@ -1,0 +1,6 @@
+.DS_Store
+*.local
+supabase/
+.claude/
+CLAUDE.md
+node_modules/

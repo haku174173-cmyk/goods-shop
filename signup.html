@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>회원가입 - VibeCoding 굿즈샵</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .signup-wrap {
+      max-width: 440px;
+      margin: 60px auto;
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px 32px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.1);
+    }
+
+    .signup-wrap .logo-title {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .signup-wrap .logo-title a {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a73e8;
+      text-decoration: none;
+    }
+
+    .signup-wrap h1 {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 28px;
+    }
+
+    .form-group label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    .form-group input {
+      font-size: 16px;
+    }
+
+    .form-group .hint {
+      font-size: 13px;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    .password-strength {
+      height: 4px;
+      border-radius: 2px;
+      background: #eee;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .password-strength .bar {
+      height: 100%;
+      border-radius: 2px;
+      transition: width .3s, background .3s;
+      width: 0%;
+    }
+
+    .strength-weak   { background: #e53935; width: 33%; }
+    .strength-medium { background: #fb8c00; width: 66%; }
+    .strength-strong { background: #388e3c; width: 100%; }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      min-height: 48px;
+      transition: background .2s;
+    }
+
+    .btn-submit:hover { background: #1557b0; }
+    .btn-submit:disabled { background: #ccc; cursor: not-allowed; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: #ccc;
+      font-size: 13px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #eee;
+    }
+
+    .login-link {
+      text-align: center;
+      font-size: 15px;
+      color: #666;
+    }
+
+    .login-link a {
+      color: #1a73e8;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .login-link a:hover { text-decoration: underline; }
+
+    #msg {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #e53935;
+      min-height: 20px;
+      line-height: 1.5;
+    }
+
+    #msg.success { color: #388e3c; }
+    #msg.info    { color: #888; }
+
+    .agree-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .agree-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+      accent-color: #1a73e8;
+    }
+
+    @media (max-width: 480px) {
+      .signup-wrap {
+        margin: 20px 16px;
+        padding: 28px 20px;
+      }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body>
+
+<div class="signup-wrap">
+  <div class="logo-title">
+    <a href="products.html">VibeCoding 굿즈샵</a>
+  </div>
+  <h1>회원가입</h1>
+
+  <form id="signup-form" onsubmit="return false">
+    <div class="form-group">
+      <label for="email">이메일</label>
+      <input type="email" id="email" placeholder="example@email.com" autocomplete="email" required>
+    </div>
+
+    <div class="form-group">
+      <label for="nickname">닉네임</label>
+      <input type="text" id="nickname" placeholder="닉네임 입력 (선택)" autocomplete="nickname" maxlength="20">
+      <p class="hint">20자 이내, 입력하지 않으면 이메일 앞부분을 사용합니다.</p>
+    </div>
+
+    <div class="form-group">
+      <label for="password">비밀번호</label>
+      <input type="password" id="password" placeholder="비밀번호 입력 (6자 이상)" autocomplete="new-password" required>
+      <div class="password-strength"><div class="bar" id="strength-bar"></div></div>
+    </div>
+
+    <div class="form-group">
+      <label for="password2">비밀번호 확인</label>
+      <input type="password" id="password2" placeholder="비밀번호 다시 입력" autocomplete="new-password" required>
+    </div>
+
+    <div class="agree-group">
+      <input type="checkbox" id="agree" required>
+      <label for="agree">
+        서비스 이용약관 및 개인정보 처리방침에 동의합니다. (필수)
+      </label>
+    </div>
+
+    <button class="btn-submit" id="submit-btn" onclick="signup()">회원가입</button>
+  </form>
+
+  <p id="msg"></p>
+
+  <div class="divider">또는</div>
+
+  <p class="login-link">
+    이미 계정이 있으신가요? <a href="login.html">로그인</a>
+  </p>
+</div>
+
+<script>
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const msgEl = document.getElementById("msg");
+  const submitBtn = document.getElementById("submit-btn");
+
+  // 이미 로그인된 경우 상품 페이지로 이동
+  (async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) window.location.replace("products.html");
+  })();
+
+  // 비밀번호 강도 표시
+  document.getElementById("password").addEventListener("input", function () {
+    const bar = document.getElementById("strength-bar");
+    const pw = this.value;
+    bar.className = "bar";
+    if (pw.length === 0) return;
+    if (pw.length < 6) {
+      bar.classList.add("strength-weak");
+    } else if (pw.length < 10 || !/[0-9!@#$%^&*]/.test(pw)) {
+      bar.classList.add("strength-medium");
+    } else {
+      bar.classList.add("strength-strong");
+    }
+  });
+
+  function setMsg(text, type = "error") {
+    msgEl.textContent = text;
+    msgEl.className = type === "success" ? "success" : type === "info" ? "info" : "";
+  }
+
+  async function signup() {
+    const email    = document.getElementById("email").value.trim();
+    const nickname = document.getElementById("nickname").value.trim();
+    const pw       = document.getElementById("password").value;
+    const pw2      = document.getElementById("password2").value;
+    const agreed   = document.getElementById("agree").checked;
+
+    if (!email || !pw) { setMsg("이메일과 비밀번호를 입력해주세요."); return; }
+    if (pw.length < 6)  { setMsg("비밀번호는 6자 이상이어야 합니다."); return; }
+    if (pw !== pw2)     { setMsg("비밀번호가 일치하지 않습니다."); return; }
+    if (!agreed)        { setMsg("이용약관에 동의해주세요."); return; }
+
+    submitBtn.disabled = true;
+    setMsg("가입 중...", "info");
+
+    const displayName = nickname || email.split("@")[0];
+
+    const { error } = await sb.auth.signUp({
+      email,
+      password: pw,
+      options: { data: { display_name: displayName } }
+    });
+
+    if (error) {
+      setMsg("오류가 발생했습니다. 다시 시도해 주세요.");
+      submitBtn.disabled = false;
+      return;
+    }
+
+    // 자동 로그인 시도
+    const { error: loginErr } = await sb.auth.signInWithPassword({ email, password: pw });
+    if (!loginErr) {
+      setMsg("가입 완료! 상품 페이지로 이동합니다.", "success");
+      setTimeout(() => window.location.replace("products.html"), 800);
+    } else {
+      setMsg("가입 완료! 이메일을 확인하거나 로그인해주세요.", "success");
+      submitBtn.disabled = false;
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") signup();
+  });
+</script>
+</body>
+</html>
